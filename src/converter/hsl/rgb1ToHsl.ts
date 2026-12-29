@@ -25,13 +25,10 @@ export default function rgb1ToHsl(rgb: RGB1 | RGBA1): HSL | HSLA | null {
     if (h < 0) {
         h += 360;
     }
-    let s;
-    if (max === 0 || min === 1) {
-        s = 0;
-    } else {
-        s = ((max - min) / (1 - Math.abs(max + min - 1)));
-    }
     const l = ((max + min) / 2);
+    // Sum distances from the nearer endpoint to avoid cancellation near black or white.
+    const range = l <= 0.5 ? max + min : (1 - max) + (1 - min);
+    const s = max === min ? 0 : (max - min) / range;
 
     if ('a' in rgb && isNumber(rgb.a)) {
         return {

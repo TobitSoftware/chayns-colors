@@ -22,6 +22,7 @@ import {
 } from './index';
 import { getRandomHexColor, getRandomRgb255Color } from '../utils/randomColor';
 import { RGB_REGEX } from '../utils/constants';
+import { isHsl } from '../utils/is';
 
 test('getRandomHexColor', () => {
     let color = getRandomHexColor();
@@ -42,7 +43,22 @@ test('normalizeHexString', () => {
     expect(normalizeHexString(color)).toStrictEqual(color);
     expect(normalizeHexString(color.substring(1))).toStrictEqual(color);
     expect(normalizeHexString('#222')).toStrictEqual('#222222');
+    expect(normalizeHexString('#00f')).toStrictEqual('#0000ff');
+    expect(normalizeHexString('aBc')).toStrictEqual('#aaBBcc');
     expect(normalizeHexString('gray')).toStrictEqual('#808080');
+});
+
+test('fully saturated colors round-trip through HSL', () => {
+    const hsl = hexToHsl('#d4ffe4');
+    expect(hsl.s).toBe(1);
+    expect(isHsl(hsl)).toBe(true);
+    expect(hslToHex(hsl)).toBe('#d4ffe4');
+});
+
+test('HSL saturation stays defined near black', () => {
+    const hsl = rgb1ToHsl({ r: 2e-20, g: 1e-20, b: 1e-20 });
+    expect(hsl.s).toBeCloseTo(1 / 3);
+    expect(isHsl(hsl)).toBe(true);
 });
 
 test('normalizeRgbString', () => {
