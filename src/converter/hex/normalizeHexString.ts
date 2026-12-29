@@ -12,8 +12,8 @@ export default function normalizeHexString(hex: string): string | null {
     }
 
     matches = hex.match(SHORT_HEX_REGEX);
-    if (matches) {
-        return `#${matches[1]}${matches[1]}`;
+    if (matches?.[1]) {
+        return `#${matches[1].replace(/./g, '$&$&')}`;
     }
 
     if (hex === 'gray') {
